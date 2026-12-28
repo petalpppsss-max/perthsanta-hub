@@ -3,6 +3,7 @@ export interface GeneratorItem {
   type: "comment" | "caption";
   title: string;
   description: string;
+  artist: "PERTH" | "SANTA" | "DUO";
   category: string;
   brand: string;
   initials: string;
@@ -10,33 +11,45 @@ export interface GeneratorItem {
   url: string;
 }
 
-export const SITE_CONFIG = {
+export interface SiteConfig {
+  brandTitle: string;
+  fullNames: string;
+  heroSubtitle: string;
+  heroImage: string;
+  footerCredit: string;
+  instagramUrl: string;
+  twitterUrl: string;
+}
+
+export const SITE_CONFIG: SiteConfig = {
   brandTitle: "PERTHSANTA",
   fullNames: "PERTH TANAPON & SANTA PONGSAPAK",
   heroSubtitle: "A curated hub of Instagram comment and caption generators built to support Perth Tanapon & Santa Pongsapak.",
   heroImage: "/perthsanta-hero.jpg",
   footerCredit: "PERTHSANTA ENGAGEMENT HUB",
-  instagramUrl: "https://instagram.com",
-  twitterUrl: "https://x.com",
+  instagramUrl: "",
+  twitterUrl: "",
 };
+
+export const ARTISTS = ["ALL", "PERTH", "SANTA", "DUO"] as const;
 
 export const CATEGORIES = [
   "ALL",
-  "PERTH",
-  "SANTA",
-  "DUO / SERIES",
-  "FASHION & BEAUTY",
+  "FASHION",
+  "BEAUTY",
   "FOOD & BEVERAGE",
   "MEDIA & BRANDS",
+  "SERIES",
 ];
 
 export const GENERATORS: GeneratorItem[] = [
   {
     id: "1",
     type: "comment",
-    title: "Perth Tanapon — Solo IG Comment Generator",
-    description: "Supportive & stylish comments for Perth's solo posts.",
-    category: "PERTH",
+    title: "Perth Tanapon — Food & Beverage Campaign",
+    description: "Supportive comments for Perth's food & drink brand posts.",
+    artist: "PERTH",
+    category: "FOOD & BEVERAGE",
     brand: "PERTH TANAPON",
     initials: "PT",
     badgeStyle: "black",
@@ -45,9 +58,10 @@ export const GENERATORS: GeneratorItem[] = [
   {
     id: "2",
     type: "comment",
-    title: "Santa Pongsapak — Solo IG Comment Generator",
-    description: "Energetic & sweet comments for Santa's solo updates.",
-    category: "SANTA",
+    title: "Santa Pongsapak — Food & Beverage Campaign",
+    description: "Sweet & energetic comments for Santa's food & drink posts.",
+    artist: "SANTA",
+    category: "FOOD & BEVERAGE",
     brand: "SANTA PONGSAPAK",
     initials: "SP",
     badgeStyle: "red",
@@ -56,23 +70,13 @@ export const GENERATORS: GeneratorItem[] = [
   {
     id: "3",
     type: "comment",
-    title: "PerthSanta Duo & Series — Comment Generator",
-    description: "Engagement comments for joint appearances, events, and series.",
-    category: "DUO / SERIES",
+    title: "PerthSanta Duo — Series & Event Comments",
+    description: "Engagement comments for joint appearances and series.",
+    artist: "DUO",
+    category: "SERIES",
     brand: "PERTHSANTA",
     initials: "PS",
     badgeStyle: "light",
-    url: "",
-  },
-  {
-    id: "4",
-    type: "caption",
-    title: "PerthSanta Fashion & Magazine Caption Generator",
-    description: "Instagram caption ideas for editorial shoots and brand events.",
-    category: "FASHION & BEAUTY",
-    brand: "PERTHSANTA",
-    initials: "FB",
-    badgeStyle: "black",
     url: "",
   },
 ];
