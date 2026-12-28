@@ -2,29 +2,37 @@
 
 import { useState } from "react";
 import { Search, ArrowUpRight, ArrowDownRight, Heart } from "lucide-react";
-import { SITE_CONFIG, CATEGORIES, GENERATORS, GeneratorItem } from "../data/generators";
+import { SITE_CONFIG, ARTISTS, CATEGORIES, GENERATORS, GeneratorItem } from "../data/generators";
 
 export default function Home() {
   const [commentSearch, setCommentSearch] = useState("");
+  const [commentArtist, setCommentArtist] = useState("ALL");
   const [commentCategory, setCommentCategory] = useState("ALL");
 
   const [captionSearch, setCaptionSearch] = useState("");
+  const [captionArtist, setCaptionArtist] = useState("ALL");
   const [captionCategory, setCaptionCategory] = useState("ALL");
 
-  const filterItems = (type: "comment" | "caption", query: string, category: string) => {
+  const filterItems = (
+    type: "comment" | "caption",
+    query: string,
+    artist: string,
+    category: string
+  ) => {
     return GENERATORS.filter((item) => {
       const matchesType = item.type === type;
+      const matchesArtist = artist === "ALL" || item.artist === artist;
       const matchesCategory = category === "ALL" || item.category.toUpperCase() === category;
       const matchesSearch =
         item.title.toLowerCase().includes(query.toLowerCase()) ||
         item.description.toLowerCase().includes(query.toLowerCase()) ||
         item.brand.toLowerCase().includes(query.toLowerCase());
-      return matchesType && matchesCategory && matchesSearch;
+      return matchesType && matchesArtist && matchesCategory && matchesSearch;
     });
   };
 
-  const filteredComments = filterItems("comment", commentSearch, commentCategory);
-  const filteredCaptions = filterItems("caption", captionSearch, captionCategory);
+  const filteredComments = filterItems("comment", commentSearch, commentArtist, commentCategory);
+  const filteredCaptions = filterItems("caption", captionSearch, captionArtist, captionCategory);
 
   const getBadgeClasses = (style: GeneratorItem["badgeStyle"]) => {
     if (style === "black") return "bg-[#111111] text-white";
@@ -39,9 +47,7 @@ export default function Home() {
     return (
       <CardTag
         key={item.id}
-        {...(isReady
-          ? { href: item.url, target: "_blank", rel: "noopener noreferrer" }
-          : {})}
+        {...(isReady ? { href: item.url, target: "_blank", rel: "noopener noreferrer" } : {})}
         className={`group flex items-center justify-between bg-white p-4 rounded-xl border border-black/10 transition-all ${
           isReady
             ? "hover:border-[#DC2626] hover:shadow-md hover:-translate-y-0.5 cursor-pointer"
@@ -62,7 +68,7 @@ export default function Home() {
             </h3>
             <p className="text-xs text-neutral-500 mt-0.5">{item.description}</p>
             <div className="font-mono text-[10px] tracking-wider uppercase text-neutral-400 mt-1.5">
-              {item.category} &bull; {item.brand}
+              <span className="text-[#DC2626] font-bold">{item.artist}</span> &bull; {item.category} &bull; {item.brand}
             </div>
           </div>
         </div>
@@ -136,7 +142,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 02 / Comment Directory */}
+
+            {/* 02 / Comment Directory */}
       <section id="comment-directory" className="max-w-xl w-full mx-auto px-6 py-16">
         <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-neutral-500 mb-2">
           02 / THE DIRECTORY
@@ -145,7 +152,7 @@ export default function Home() {
           COMMENT <span className="italic lowercase block text-[#DC2626]">generators</span>
         </h2>
         <p className="text-sm text-neutral-600 mt-3 mb-8">
-          Select a generator below for Perth Tanapon, Santa Pongsapak, or duo campaigns.
+          Filter by artist and campaign category below.
         </p>
 
         {/* Search Input */}
@@ -160,7 +167,24 @@ export default function Home() {
           />
         </div>
 
-        {/* Category Filter Pills */}
+        {/* Row 1: Artist Filter Pills */}
+        <div className="flex gap-2 overflow-x-auto pb-2 mb-2 no-scrollbar">
+          {ARTISTS.map((artist) => (
+            <button
+              key={artist}
+              onClick={() => setCommentArtist(artist)}
+              className={`px-4 py-1.5 rounded-full font-mono text-[11px] uppercase tracking-wider whitespace-nowrap transition ${
+                commentArtist === artist
+                  ? "bg-[#111111] text-white"
+                  : "bg-white text-[#111111] border border-black/15 hover:border-black"
+              }`}
+            >
+              {artist}
+            </button>
+          ))}
+        </div>
+
+        {/* Row 2: Category Filter Pills */}
         <div className="flex gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar">
           {CATEGORIES.map((cat) => (
             <button
@@ -213,6 +237,22 @@ export default function Home() {
           />
         </div>
 
+        <div className="flex gap-2 overflow-x-auto pb-2 mb-2 no-scrollbar">
+          {ARTISTS.map((artist) => (
+            <button
+              key={artist}
+              onClick={() => setCaptionArtist(artist)}
+              className={`px-4 py-1.5 rounded-full font-mono text-[11px] uppercase tracking-wider whitespace-nowrap transition ${
+                captionArtist === artist
+                  ? "bg-[#111111] text-white"
+                  : "bg-white text-[#111111] border border-black/15 hover:border-black"
+              }`}
+            >
+              {artist}
+            </button>
+          ))}
+        </div>
+
         <div className="flex gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar">
           {CATEGORIES.map((cat) => (
             <button
@@ -248,22 +288,31 @@ export default function Home() {
           <p className="font-mono text-[10px] tracking-widest text-neutral-400 uppercase mt-1">
             {SITE_CONFIG.footerCredit}
           </p>
-          <div className="flex gap-6 font-mono text-xs mt-6">
-            <a
-              href={SITE_CONFIG.instagramUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-[#DC2626] transition"
-            >
-              Instagram &#8599;
-            </a>
-            <a
-              href={SITE_CONFIG.twitterUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-[#DC2626] transition"
-            >
-              X &#8599;
+          <div className="flex items-center justify-between font-mono text-xs mt-6">
+            <div className="flex gap-6">
+              {SITE_CONFIG.instagramUrl && (
+                <a
+                  href={SITE_CONFIG.instagramUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-[#DC2626] transition"
+                >
+                  Instagram &#8599;
+                </a>
+              )}
+              {SITE_CONFIG.twitterUrl && (
+                <a
+                  href={SITE_CONFIG.twitterUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-[#DC2626] transition"
+                >
+                  X &#8599;
+                </a>
+              )}
+            </div>
+            <a href="/admin" className="text-neutral-500 hover:text-white transition text-[11px]">
+              Manage
             </a>
           </div>
         </div>
