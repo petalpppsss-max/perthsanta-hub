@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Search, ArrowUpRight, ArrowDownRight, Heart } from "lucide-react";
-import { SITE_CONFIG, CATEGORIES, GENERATORS, GeneratorItem } from "@/data/generators";
+import { SITE_CONFIG, CATEGORIES, GENERATORS, GeneratorItem } from "../data/generators";
 
 export default function Home() {
   const [commentSearch, setCommentSearch] = useState("");
