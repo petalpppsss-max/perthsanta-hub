@@ -1,4 +1,57 @@
-export interface GeneratorItem {
+import { NextResponse } from "next/server";
+
+const OWNER = "petalpppsss-max";
+const REPO = "perthsanta-hub";
+
+async function githubRequest(path: string, method = "GET", body?: unknown) {
+  const token = process.env.GITHUB_TOKEN;
+  return fetch(`https://github.com{OWNER}/${REPO}/contents/${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+    cache: "no-store",
+  });
+}
+
+export async function POST(req: Request) {
+  try {
+    const payload = await req.json();
+    if (payload.password !== process.env.ADMIN_PASSWORD) {
+      return NextResponse.json({ error: "Wrong password" }, { status: 401 });
+    }
+
+    if (payload.action === "login") {
+      return NextResponse.json({ ok: true });
+    }
+
+    if (payload.action === "uploadImage") {
+      const filePath = `public/${payload.filename}`;
+      const existing = await githubRequest(filePath);
+      let sha: string | undefined;
+      if (existing.ok) {
+        const data = await existing.json();
+        sha = data.sha;
+      }
+
+      const uploadRes = await githubRequest(filePath, "PUT", {
+        message: `Upload ${payload.filename} via phone admin`,
+        content: payload.base64,
+        ...(sha ? { sha } : {}),
+      });
+
+      if (!uploadRes.ok) {
+        return NextResponse.json({ error: "Image upload failed" }, { status: 500 });
+      }
+      return NextResponse.json({ ok: true, path: `/${payload.filename}` });
+    }
+
+    if (payload.action === "saveData") {
+      const { siteConfig, generators } = payload;
+      const fileContent = `export interface GeneratorItem {
   id: string;
   type: "comment" | "caption";
   title: string;
@@ -21,15 +74,7 @@ export interface SiteConfig {
   twitterUrl: string;
 }
 
-export const SITE_CONFIG: SiteConfig = {
-  brandTitle: "PERTHSANTA",
-  fullNames: "PERTH TANAPON & SANTA PONGSAPAK",
-  heroSubtitle: "A curated hub of Instagram comment and caption generators built to support Perth Tanapon & Santa Pongsapak.",
-  heroImage: "/perthsanta-hero.jpg",
-  footerCredit: "PERTHSANTA ENGAGEMENT HUB",
-  instagramUrl: "",
-  twitterUrl: "",
-};
+export const SITE_CONFIG: SiteConfig = ${JSON.stringify(siteConfig, null, 2)};
 
 export const ARTISTS = ["ALL", "PERTH", "SANTA", "DUO"] as const;
 
@@ -42,41 +87,26 @@ export const CATEGORIES = [
   "SERIES",
 ];
 
-export const GENERATORS: GeneratorItem[] = [
-  {
-    id: "1",
-    type: "comment",
-    title: "Perth Tanapon — Food & Beverage Campaign",
-    description: "Supportive comments for Perth's food & drink brand posts.",
-    artist: "PERTH",
-    category: "FOOD & BEVERAGE",
-    brand: "PERTH TANAPON",
-    initials: "PT",
-    badgeStyle: "black",
-    url: "",
-  },
-  {
-    id: "2",
-    type: "comment",
-    title: "Santa Pongsapak — Food & Beverage Campaign",
-    description: "Sweet & energetic comments for Santa's food & drink posts.",
-    artist: "SANTA",
-    category: "FOOD & BEVERAGE",
-    brand: "SANTA PONGSAPAK",
-    initials: "SP",
-    badgeStyle: "red",
-    url: "",
-  },
-  {
-    id: "3",
-    type: "comment",
-    title: "PerthSanta Duo — Series & Event Comments",
-    description: "Engagement comments for joint appearances and series.",
-    artist: "DUO",
-    category: "SERIES",
-    brand: "PERTHSANTA",
-    initials: "PS",
-    badgeStyle: "light",
-    url: "",
-  },
-];
+export const GENERATORS: GeneratorItem[] = ${JSON.stringify(generators, null, 2)};
+`;
+
+      const existing = await githubRequest("src/data/generators.ts");
+      const existingData = await existing.json();
+
+      const saveRes = await githubRequest("src/data/generators.ts", "PUT", {
+        message: "Update generators via phone admin",
+        content: Buffer.from(fileContent, "utf-8").toString("base64"),
+        sha: existingData.sha,
+      });
+
+      if (!saveRes.ok) {
+        return NextResponse.json({ error: "Failed to save changes" }, { status: 500 });
+      }
+      return NextResponse.json({ ok: true });
+    }
+
+    return NextResponse.json({ error: "Invalid action" }, { status: 400 });
+  } catch {
+    return NextResponse.json({ error: "Server error" }, { status: 500 });
+  }
+}
